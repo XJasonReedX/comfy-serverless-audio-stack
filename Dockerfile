@@ -13,9 +13,8 @@
 # quick-test exercises the full import graph on CPU.
 FROM runpod/worker-comfyui:5.10.0-base
 
-# Bridge node so SaveAudio-style outputs are returned by the handler.
-COPY custom_nodes/yue2_serverless_bridge /comfyui/custom_nodes/yue2_serverless_bridge
-
+# Bridge node is copied AFTER the ComfyUI bump below (the bump's cleanup
+# wipes /comfyui, which would delete anything copied before it).
 # Bump ComfyUI core to 423cbd2 (v0.43.2) keeping the image's models/ dir.
 RUN git clone https://github.com/comfyanonymous/ComfyUI /tmp/cui \
  && cd /tmp/cui && git fetch origin 423cbd20511becb1f16122ab518e92e58bfa03d9 \
@@ -35,3 +34,4 @@ RUN git clone https://github.com/comfyanonymous/ComfyUI /tmp/cui \
 # ComfyUI at the network volume: base_path /runpod-volume, checkpoints under
 # models/checkpoints/). Worker start.sh expects it at /comfyui/.
 COPY extra_model_paths.yaml /comfyui/extra_model_paths.yaml
+COPY custom_nodes/yue2_serverless_bridge /comfyui/custom_nodes/yue2_serverless_bridge
