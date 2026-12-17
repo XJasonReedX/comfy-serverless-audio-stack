@@ -10,7 +10,7 @@ entries read as filename/subfolder/type; "temp" entries skipped, "output" fine.
 """
 
 import folder_paths  # noqa: F401  (ensures ComfyUI env before helper import)
-from comfy_api.latest import UI, FolderType
+from comfy_api.latest import UI, io  # io.FolderType — NOT exported at top level
 
 
 class SaveAudioBridge:
@@ -35,7 +35,7 @@ class SaveAudioBridge:
         results = UI.AudioSaveHelper.save_audio(
             audio,
             filename_prefix=filename_prefix,
-            folder_type=FolderType.output,
+            folder_type=io.FolderType.output,
             cls=None,
             format="flac",
             quality="128k",
