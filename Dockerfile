@@ -35,3 +35,10 @@ RUN git clone https://github.com/comfyanonymous/ComfyUI /tmp/cui \
 # models/checkpoints/). Worker start.sh expects it at /comfyui/.
 COPY extra_model_paths.yaml /comfyui/extra_model_paths.yaml
 COPY custom_nodes/yue2_serverless_bridge /comfyui/custom_nodes/yue2_serverless_bridge
+
+# v7: storage-offload handler (patched against the EXACT base-image handler,
+# runpod-workers 5.10.0). When AUDIO_OFFLOAD_DIR is set the handler copies
+# every output file into that dir (the network volume) and returns a small
+# path entry — no 20 MB inline base64 ceiling. Pull side: runpod volume
+# download --global (API key only). Upstream source: tag 5.10.0 handler.py.
+COPY handler.py /handler.py
