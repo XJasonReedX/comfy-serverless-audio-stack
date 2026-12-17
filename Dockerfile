@@ -25,7 +25,8 @@ RUN git clone https://github.com/comfyanonymous/ComfyUI /tmp/cui \
  && find /comfyui -mindepth 1 -maxdepth 1 -exec rm -rf {} + \
  && cp -a /tmp/cui/. /comfyui/ \
  && rm -rf /tmp/cui \
+ && cd /comfyui \
  && /opt/venv/bin/python -m pip install --no-cache-dir -r /comfyui/requirements.txt \
       "transformers>=4.50.3,<5" "huggingface-hub<1.0" \
- && cd /comfyui && timeout 300 /opt/venv/bin/python main.py --quick-test-for-ci --cpu \
+ && timeout 300 /opt/venv/bin/python main.py --quick-test-for-ci --cpu \
  && echo COMFYUI_BUMP_OK
