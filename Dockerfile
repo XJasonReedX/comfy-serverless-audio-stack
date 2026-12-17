@@ -1,7 +1,31 @@
-# Serverless audio stack: stock worker-comfyui + the audio-output bridge node.
+# Serverless audio stack: stock worker-comfyui + the audio-output bridge node
+# + ComfyUI bumped to the version whose core has the YuE2 music nodes.
 # Base pinned: runpod/worker-comfyui:5.10.0-base (ComfyUI 0.34.0, NO models).
-# Verify tag exists on Docker Hub before bumping the pin.
+#
+# WHY the bump: worker-comfyui 5.x pins ComfyUI 0.34.0, but the core
+# YuE2GenerateMusic / YuE2GenerateABC / EmptyYuE2LatentAudio / VAEDecodeAudio
+# music chain only exists in newer ComfyUI (verified live: 0.34.0 rejects
+# YuE2GenerateMusic with missing_node_type; local stack = 0.43.2 and works).
+# The exact commit is G0-verified: 423cbd2 exists upstream and is our local
+# proven version. Deps are installed into /opt/venv (the launch venv),
+# mirroring the base image's own install pattern; transformers<5 and
+# huggingface-hub<1 constraints mirror the base Dockerfile. Build-time
+# quick-test exercises the full import graph on CPU.
 FROM runpod/worker-comfyui:5.10.0-base
 
 # Bridge node so SaveAudio-style outputs are returned by the handler.
 COPY custom_nodes/yue2_serverless_bridge /comfyui/custom_nodes/yue2_serverless_bridge
+
+# Bump ComfyUI core to 423cbd2 (v0.43.2) keeping the image's models/ dir.
+RUN git clone https://github.com/comfyanonymous/ComfyUI /tmp/cui \
+ && cd /tmp/cui && git fetch origin 423cbd20511becb1f16122ab518e92e58bfa03d9 \
+ && git checkout 423cbd20511becb1f16122ab518e92e58bfa03d9 \
+ && rm -rf /tmp/cui/.git \
+ && mv /comfyui/models /tmp/cui/models \
+ && find /comfyui -mindepth 1 -maxdepth 1 -exec rm -rf {} + \
+ && cp -a /tmp/cui/. /comfyui/ \
+ && rm -rf /tmp/cui \
+ && /opt/venv/bin/python -m pip install --no-cache-dir -r /comfyui/requirements.txt \
+      "transformers>=4.50.3,<5" "huggingface-hub<1.0" \
+ && cd /comfyui && timeout 300 /opt/venv/bin/python main.py --quick-test-for-ci --cpu \
+ && echo COMFYUI_BUMP_OK
