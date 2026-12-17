@@ -30,3 +30,8 @@ RUN git clone https://github.com/comfyanonymous/ComfyUI /tmp/cui \
       "transformers>=4.50.3,<5" "huggingface-hub<1.0" \
  && timeout 300 /opt/venv/bin/python main.py --quick-test-for-ci --cpu \
  && echo COMFYUI_BUMP_OK
+
+# Restore the volume model-paths file the bump's cleanup wiped (it points
+# ComfyUI at the network volume: base_path /runpod-volume, checkpoints under
+# models/checkpoints/). Worker start.sh expects it at /comfyui/.
+COPY extra_model_paths.yaml /comfyui/extra_model_paths.yaml
