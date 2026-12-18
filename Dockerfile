@@ -1,5 +1,6 @@
-# Serverless audio stack: stock worker-comfyui + the audio-output bridge node
-# + ComfyUI bumped to the version whose core has the YuE2 music nodes.
+# Serverless audio stack v8: stock worker-comfyui + the audio-output bridge node
+# + ComfyUI bumped to the version whose core has the YuE2 music nodes
+# + LICENSE-CLEAN BOOT-COPY start path (v8).
 # Base pinned: runpod/worker-comfyui:5.10.0-base (ComfyUI 0.34.0, NO models).
 #
 # WHY the bump: worker-comfyui 5.x pins ComfyUI 0.34.0, but the core
@@ -42,3 +43,12 @@ COPY custom_nodes/yue2_serverless_bridge /comfyui/custom_nodes/yue2_serverless_b
 # path entry — no 20 MB inline base64 ceiling. Pull side: runpod volume
 # download --global (API key only). Upstream source: tag 5.10.0 handler.py.
 COPY handler.py /handler.py
+
+# v8 LICENSE-CLEAN BOOT-COPY: override the base image's /start.sh with the
+# EXACT upstream 5.10.0 src/start.sh plus a boot-copy block. The YuE2 3B
+# checkpoint is CC BY-NC 4.0 (no public redistribution), so it stays on the
+# network volume; the start script copies it to /comfyui/models/checkpoints/
+# BEFORE ComfyUI launches (local dir is scanned first, so the local copy
+# wins). Volume absent / copy failure => warning + continue (v1 behavior).
+COPY start.sh /start.sh
+RUN chmod +x /start.sh

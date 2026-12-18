@@ -21,6 +21,6 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/xjasonreedx/comfy-serverless-audio-stack:v1
+          tags: ghcr.io/xjasonreedx/comfy-serverless-audio-stack:v8
           cache-from: type=gha
           cache-to: type=gha,mode=max
